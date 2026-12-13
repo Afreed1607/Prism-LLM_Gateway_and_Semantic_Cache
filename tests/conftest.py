@@ -73,12 +73,18 @@ class FakeProvider:
         usage = {"prompt_tokens": prompt_tokens, "completion_tokens": len(text.split()),
                  "total_tokens": prompt_tokens + len(text.split())}
         payload = {"id": "chatcmpl-fake", "object": "chat.completion", "model": model,
-                   "choices": [{"index": 0, "message": {"role": "assistant", "content": text}, "finish_reason": "stop"}]}
+                   "choices": [
+                       {
+                           "index": 0,
+                           "message": {"role": "assistant", "content": text},
+                           "finish_reason": "stop",
+                       }
+                   ]}
         if self.include_usage:
             payload["usage"] = usage
         return UpstreamResponse(payload, Usage.from_payload(payload.get("usage")))
 
-    async def open_stream(self, model: str, body: dict[str, Any]) -> "FakeStream":
+    async def open_stream(self, model: str, body: dict[str, Any]) -> FakeStream:
         self._maybe_fail(model)
         prompt_tokens = sum(len(str(m.get("content", "")).split()) for m in body["messages"])
         return FakeStream(model, self._reply(model).split(" "), prompt_tokens)
@@ -114,7 +120,10 @@ def make_settings(tmp_path: Path, **overrides) -> Settings:
         host="127.0.0.1", port=0, log_level="WARNING",
         database_path=tmp_path / "prism-test.db",
         gateway_config_path=PROJECT_ROOT / "config" / "gateway.json",
-        pricing_paths=(PROJECT_ROOT / "data" / "model_pricing.json", PROJECT_ROOT / "config" / "model_pricing.real.json"),
+        pricing_paths=(
+            PROJECT_ROOT / "data" / "model_pricing.json",
+            PROJECT_ROOT / "config" / "model_pricing.real.json",
+        ),
         seed_keys_path=PROJECT_ROOT / "data" / "seed_keys.json",
         admin_token=ADMIN_TOKEN, router_strategy="heuristic", router_llm_model="x",
         embedder="local", embeddings_base_url="", embeddings_api_key="", embeddings_model="",

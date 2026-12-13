@@ -53,7 +53,7 @@ class OpenAICompatibleProvider:
             raise ProviderError(FailureKind.RETRY, f"{self.name} returned a non-JSON body") from None
         return UpstreamResponse(body=payload, usage=Usage.from_payload(payload.get("usage")))
 
-    async def open_stream(self, model: str, body: dict[str, Any]) -> "_SSEStream":
+    async def open_stream(self, model: str, body: dict[str, Any]) -> _SSEStream:
         request = self._client.build_request("POST", self._url, json=body, headers=self._headers(),
                                              timeout=self._timeout)
         try:

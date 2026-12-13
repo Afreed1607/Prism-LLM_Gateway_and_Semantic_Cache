@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import sqlite3
 from dataclasses import asdict
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 import numpy as np
@@ -23,7 +23,7 @@ NANOS_PER_USD = 1_000_000_000
 
 
 def month_of(ts: float) -> str:
-    return datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m")
+    return datetime.fromtimestamp(ts, UTC).strftime("%Y-%m")
 
 
 # --------------------------------------------------------------------------- tenants
@@ -252,4 +252,6 @@ class CacheRepository:
         await self._db.run(lambda c: c.execute(f"DELETE FROM cache_entries WHERE id IN ({marks})", entry_ids))
 
     async def delete_expired(self, now: float) -> int:
-        return await self._db.run(lambda c: c.execute("DELETE FROM cache_entries WHERE expires_ts <= ?", (now,)).rowcount)
+        return await self._db.run(
+            lambda c: c.execute("DELETE FROM cache_entries WHERE expires_ts <= ?", (now,)).rowcount
+        )

@@ -66,7 +66,7 @@ class Settings:
     embeddings_model: str
 
     @classmethod
-    def from_env(cls) -> "Settings":
+    def from_env(cls) -> Settings:
         load_dotenv(Path.cwd() / ".env")
         data_dir = _env_path("PRISM_DATA_DIR", PROJECT_ROOT / "data")
         config_dir = _env_path("PRISM_CONFIG_DIR", PROJECT_ROOT / "config")

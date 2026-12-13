@@ -71,7 +71,7 @@ def drill_cache() -> bool:
             continue
         got = headers.get("x-prism-cache")
         sim = headers.get("x-prism-cache-similarity")
-        at = lambda t: "-" if sim is None else ("hit" if float(sim) >= t else "miss")  # noqa: E731
+        at = lambda t, similarity=sim: "-" if similarity is None else ("hit" if float(similarity) >= t else "miss")  # noqa: E731
         verdict = "OK" if expected.startswith(got) else ("WARN" if "soft" in expected else "FAIL")
         ok &= verdict != "FAIL"
         print(f"  {case_id:<13} {expected:<11} {got:<5} {sim or '-':<9} {at(0.92):<6} {at(0.85):<6} {verdict}")
@@ -140,8 +140,14 @@ def drill_latency(samples: int = 60) -> bool:
     def p95(xs):
         return sorted(xs)[int(len(xs) * 0.95) - 1]
 
-    print(f"  direct to mock : avg {statistics.mean(direct):6.1f}ms  p50 {statistics.median(direct):6.1f}ms  p95 {p95(direct):6.1f}ms")
-    print(f"  through Prism  : avg {statistics.mean(via):6.1f}ms  p50 {statistics.median(via):6.1f}ms  p95 {p95(via):6.1f}ms")
+    print(
+        f"  direct to mock : avg {statistics.mean(direct):6.1f}ms  "
+        f"p50 {statistics.median(direct):6.1f}ms  p95 {p95(direct):6.1f}ms"
+    )
+    print(
+        f"  through Prism  : avg {statistics.mean(via):6.1f}ms  "
+        f"p50 {statistics.median(via):6.1f}ms  p95 {p95(via):6.1f}ms"
+    )
     print(f"  added by Prism : avg {statistics.mean(via) - statistics.mean(direct):6.1f}ms  "
           f"p50 {statistics.median(via) - statistics.median(direct):6.1f}ms")
     return True

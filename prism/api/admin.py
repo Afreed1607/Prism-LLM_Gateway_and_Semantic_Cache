@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import hmac
 import time
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 from starlette.requests import Request
@@ -39,20 +39,25 @@ def _parse_bound(value: str | None, default: float, end_of_day: bool) -> float:
     try:
         if len(value) == 10:
             day = date.fromisoformat(value) + (timedelta(days=1) if end_of_day else timedelta())
-            return datetime(day.year, day.month, day.day, tzinfo=timezone.utc).timestamp()
+            return datetime(day.year, day.month, day.day, tzinfo=UTC).timestamp()
         parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
-        return (parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)).timestamp()
+        return (parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)).timestamp()
     except ValueError:
         raise InvalidRequest(f"Invalid date '{value}'. Use YYYY-MM-DD or ISO-8601.") from None
 
 
 def _window(request: Request) -> tuple[float, float, str, str]:
-    now = datetime.now(timezone.utc)
-    month_start = datetime(now.year, now.month, 1, tzinfo=timezone.utc).timestamp()
+    now = datetime.now(UTC)
+    month_start = datetime(now.year, now.month, 1, tzinfo=UTC).timestamp()
     from_ts = _parse_bound(request.query_params.get("from"), month_start, end_of_day=False)
     to_ts = _parse_bound(request.query_params.get("to"), time.time() + 1, end_of_day=True)
-    fmt = lambda ts: datetime.fromtimestamp(ts, timezone.utc).isoformat(timespec="seconds")  # noqa: E731
-    return from_ts, to_ts, request.query_params.get("from") or fmt(from_ts), request.query_params.get("to") or fmt(to_ts)
+    fmt = lambda ts: datetime.fromtimestamp(ts, UTC).isoformat(timespec="seconds")  # noqa: E731
+    return (
+        from_ts,
+        to_ts,
+        request.query_params.get("from") or fmt(from_ts),
+        request.query_params.get("to") or fmt(to_ts),
+    )
 
 
 def _key_hash_param(request: Request) -> tuple[str | None, str | None]:
@@ -96,7 +101,9 @@ async def usage(request: Request) -> Response:
         empty = {"key_hint": None, "team": None, "requests": 0, "rejected": 0, "upstream_errors": 0,
                  "prompt_tokens": 0, "completion_tokens": 0, "cost_nanos": 0, "saved_nanos": 0, "cache_hits": 0,
                  "fallbacks": 0, "downgrades": 0}
-        return JSONResponse({"key": raw_key, "from": from_label, "to": to_label, **_usage_row(rows[0] if rows else empty)})
+        return JSONResponse(
+            {"key": raw_key, "from": from_label, "to": to_label, **_usage_row(rows[0] if rows else empty)}
+        )
     return JSONResponse({"from": from_label, "to": to_label, "keys": [_usage_row(r) for r in rows]})
 
 

@@ -55,7 +55,7 @@ class Usage:
     completion_tokens: int
 
     @classmethod
-    def from_payload(cls, payload: dict[str, Any] | None) -> "Usage | None":
+    def from_payload(cls, payload: dict[str, Any] | None) -> Usage | None:
         if not payload:
             return None
         try:

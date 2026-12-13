@@ -95,7 +95,10 @@ def main() -> int:
 
     print(f"{'id':<11} {'expected':<8} {'actual':<7} {'':<4} reason")
     for r in results:
-        print(f"{r['id']:<11} {r['expected']:<8} {r['actual']:<7} {'OK' if r['correct'] else 'MISS':<4} {r['reason'][:90]}")
+        print(
+            f"{r['id']:<11} {r['expected']:<8} {r['actual']:<7} "
+            f"{'OK' if r['correct'] else 'MISS':<4} {r['reason'][:90]}"
+        )
     print(f"\naccuracy: {correct}/{len(results)} = {report['accuracy']:.0%}   "
           f"(best length-only baseline: {baseline_accuracy:.0%} at >{baseline_threshold} words)")
     misses = [r for r in results if not r["correct"]]

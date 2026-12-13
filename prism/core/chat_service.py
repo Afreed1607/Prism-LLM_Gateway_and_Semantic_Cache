@@ -38,6 +38,7 @@ import logging
 import time
 import uuid
 from collections.abc import AsyncIterator
+from contextlib import suppress
 from dataclasses import dataclass, field, replace
 from typing import Any
 
@@ -59,7 +60,7 @@ from prism.errors import (
     RateLimitExceeded,
 )
 from prism.models import ChatCompletionRequest, RequestLogEntry, Tenant
-from prism.providers.base import FailureKind, ProviderError, Usage, UpstreamStream
+from prism.providers.base import FailureKind, ProviderError, UpstreamStream, Usage
 from prism.providers.openai_compatible import parse_sse_json
 from prism.storage.repositories import UsageRepository, month_of
 
@@ -138,7 +139,9 @@ class ChatService:
             rate_headers = self._admit_rate_limit(tenant)
             spent = await self._admit_budget(tenant)
 
-            cache = SemanticCache.eligibility(tenant, request, cache_control) or await self._cache.lookup(tenant, request)
+            cache = SemanticCache.eligibility(tenant, request, cache_control) or await self._cache.lookup(
+                tenant, request
+            )
             entry.cache = cache.status
             if cache.status == "hit":
                 return await self._serve_cache_hit(entry, request, cache, rate_headers, started)
@@ -345,10 +348,8 @@ class ChatService:
         return usage
 
     async def _finish_stream(self, upstream, entry, request, plan, model, cache, collector, outcome, started) -> None:
-        try:
+        with suppress(Exception):
             await upstream.aclose()
-        except Exception:  # pragma: no cover - best effort
-            pass
         entry.status = outcome
         usage = self._meter_stream(entry, request, plan, model, collector)
         if outcome == "ok" and collector.finish_reason == "stop" and not plan.downgraded:

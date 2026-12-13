@@ -99,7 +99,7 @@ async def test_entries_expire_after_ttl(cache):
 
 @pytest.mark.anyio
 async def test_per_key_cap_evicts_oldest(cache):
-    for i, prompt in enumerate(["alpha topic", "beta topic", "gamma topic", "delta topic"]):
+    for prompt in ["alpha topic", "beta topic", "gamma topic", "delta topic"]:
         cache.clock.now += 1
         await prime(cache, tenant(), request(prompt))
     assert cache.entry_counts()["tenant-a"] == 3

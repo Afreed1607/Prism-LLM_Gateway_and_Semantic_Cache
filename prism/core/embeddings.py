@@ -72,9 +72,13 @@ _PHRASE_RX = re.compile(r"\b(" + "|".join(re.escape(p) for p, _ in _PHRASES) + r
 _PHRASE_TO_CONCEPT = dict(_PHRASES)
 
 STOP_WORDS = frozenset(
-    "a an the my our your their his her its me i we you they it this that these those of on in at to for from by "
-    "with about into over under and or but if then so do does did is are was were be been being have has had "
-    "will would should could can may might must shall please get got just also any some there here".split()
+    [
+        "a", "an", "the", "my", "our", "your", "their", "his", "her", "its", "me", "i", "we", "you", "they", "it",
+        "this", "that", "these", "those", "of", "on", "in", "at", "to", "for", "from", "by", "with", "about", "into",
+        "over", "under", "and", "or", "but", "if", "then", "so", "do", "does", "did", "is", "are", "was", "were",
+        "be", "been", "being", "have", "has", "had", "will", "would", "should", "could", "can", "may", "might",
+        "must", "shall", "please", "get", "got", "just", "also", "any", "some", "there", "here",
+    ]
 )
 
 

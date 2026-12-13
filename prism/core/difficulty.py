@@ -70,11 +70,22 @@ def _rx(pattern: str) -> re.Pattern[str]:
 COMPLEX_SIGNALS: tuple[Signal, ...] = (
     Signal("proof", 3, _rx(r"\b(prove|disprove|proof|derive|derivation)\b")),
     Signal("estimation", 2, _rx(r"\b(estimate|fermi|back[- ]of[- ](the[- ])?envelope)\b")),
-    Signal("explicit reasoning requested", 2, _rx(r"\bshow (your|the) (reasoning|work)\b|\bstep[- ]by[- ]step\b|\bthink through\b")),
+    Signal(
+        "explicit reasoning requested",
+        2,
+        _rx(r"\bshow (your|the) (reasoning|work)\b|\bstep[- ]by[- ]step\b" r"|\bthink through\b"),
+    ),
     Signal("system design", 2, _rx(r"\b(design|architect\w*|schema)\b")),
     Signal("trade-off analysis", 2, _rx(r"\btrade-?offs?\b|\bpros and cons\b")),
     Signal("algorithmic", 2, _rx(r"\b(algorithm\w*|time complexity|big-?o|dynamic programming)\b|\bO\(\s*n")),
-    Signal("diagnosis", 2, _rx(r"\b(mechanisms?|root causes?|likely causes?|in order of likelihood|diagnos\w*|how (you )?would (you )?confirm)\b")),
+    Signal(
+        "diagnosis",
+        2,
+        _rx(
+            r"\b(mechanisms?|root causes?|likely causes?|in order of likelihood|diagnos\w*"
+            r"|how (you )?would (you )?confirm)\b"
+        ),
+    ),
     Signal("multi-stage planning", 2, _rx(r"\b(migration|rollout|roll ?back|zero[- ]downtime)\b")),
     Signal("comparison", 1, _rx(r"\b(compare|comparison|versus|vs\.?)\b")),
     Signal("judgement", 1, _rx(r"\b(recommend\w*|justify|justification|evaluate|critique|assess)\b")),
@@ -92,9 +103,17 @@ DOMAIN_DEPTH_CAP = 2
 
 # Signals that the task is a lookup or a mechanical transformation.
 SIMPLE_SIGNALS: tuple[Signal, ...] = (
-    Signal("transformation task", -2, _rx(r"\b(translate|convert|extract|rewrite|rephrase|paraphrase|reformat|spell)\b")),
+    Signal(
+        "transformation task",
+        -2,
+        _rx(r"\b(translate|convert|extract|rewrite|rephrase|paraphrase|" r"reformat|spell)\b"),
+    ),
     Signal("short output requested", -1, _rx(r"\bone[- ](line|word|sentence)\b|\bbriefly\b|\bin a few words\b")),
-    Signal("simple lookup", -1, _rx(r"\b(capital of|who is|what does .{1,40}? mean|what time|timestamp of|divisible by|how many days)\b")),
+    Signal(
+        "simple lookup",
+        -1,
+        _rx(r"\b(capital of|who is|what does .{1,40}? mean|what time|" r"timestamp of|divisible by|how many days)\b"),
+    ),
 )
 
 _QUOTED = re.compile(r"'[^']{3,}'|\"[^\"]{3,}\"|“[^”]{3,}”")
