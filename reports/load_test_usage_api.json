@@ -1,0 +1,15 @@
+{
+    "key": "prism-sk-free-7g8h9i",
+    "from": "2026-12-01T00:00:00+00:00",
+    "to": "2026-12-11T10:20:32+00:00",
+    "key_hint": "prism-sk-fre\u20268h9i",
+    "team": "free-tier",
+    "requests": 10,
+    "rejected": 20,
+    "upstream_errors": 0,
+    "prompt_tokens": 120,
+    "completion_tokens": 257,
+    "cost_usd": 0.0001722,
+    "cache_hits": 0,
+    "fallbacks": 0
+}

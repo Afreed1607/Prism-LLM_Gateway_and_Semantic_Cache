@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.venv/
+var/
+reports/*.log
+.env
+*.db
+*.db-wal
+*.db-shm
+
+# Local tooling state (editor/agent extensions), not part of the project
+.github/modernize/

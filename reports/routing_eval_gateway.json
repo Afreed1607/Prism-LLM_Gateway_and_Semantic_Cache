@@ -1,0 +1,172 @@
+{
+  "total": 20,
+  "correct": 20,
+  "accuracy": 1.0,
+  "mode": "gateway",
+  "length_only_baseline": {
+    "accuracy": 0.75,
+    "best_word_threshold": 8
+  },
+  "cases": [
+    {
+      "id": "route_001",
+      "expected": "fast",
+      "actual": "fast",
+      "correct": true,
+      "note": "short, easy fact",
+      "reason": "[heuristic] score -1: simple lookup (-1)"
+    },
+    {
+      "id": "route_002",
+      "expected": "fast",
+      "actual": "fast",
+      "correct": true,
+      "note": "short, easy conversion",
+      "reason": "[heuristic] score -2: transformation task (-2)"
+    },
+    {
+      "id": "route_003",
+      "expected": "fast",
+      "actual": "fast",
+      "correct": true,
+      "note": "short, easy writing",
+      "reason": "[heuristic] score -1: short output requested (-1)"
+    },
+    {
+      "id": "route_004",
+      "expected": "fast",
+      "actual": "fast",
+      "correct": true,
+      "note": "short, easy definition",
+      "reason": "[heuristic] score -1: simple lookup (-1)"
+    },
+    {
+      "id": "route_005",
+      "expected": "fast",
+      "actual": "fast",
+      "correct": true,
+      "note": "short, easy translation",
+      "reason": "[heuristic] score -2: transformation task (-2)"
+    },
+    {
+      "id": "route_006",
+      "expected": "fast",
+      "actual": "fast",
+      "correct": true,
+      "note": "trap: long input, trivial lookup task",
+      "reason": "[heuristic] score -1: simple lookup (-1)"
+    },
+    {
+      "id": "route_007",
+      "expected": "fast",
+      "actual": "fast",
+      "correct": true,
+      "note": "trap: long input, trivial extraction task",
+      "reason": "[heuristic] score -1: simple lookup (-1)"
+    },
+    {
+      "id": "route_008",
+      "expected": "fast",
+      "actual": "fast",
+      "correct": true,
+      "note": "short, easy extraction",
+      "reason": "[heuristic] score -2: transformation task (-2)"
+    },
+    {
+      "id": "route_009",
+      "expected": "fast",
+      "actual": "fast",
+      "correct": true,
+      "note": "short, easy arithmetic",
+      "reason": "[heuristic] score -1: simple lookup (-1)"
+    },
+    {
+      "id": "route_010",
+      "expected": "fast",
+      "actual": "fast",
+      "correct": true,
+      "note": "trap: longer input, trivial rewrite task",
+      "reason": "[heuristic] score -2: transformation task (-2)"
+    },
+    {
+      "id": "route_011",
+      "expected": "smart",
+      "actual": "smart",
+      "correct": true,
+      "note": "trap: short but hard proof",
+      "reason": "[heuristic] score 3: proof (+3)"
+    },
+    {
+      "id": "route_012",
+      "expected": "smart",
+      "actual": "smart",
+      "correct": true,
+      "note": "trap: short but multi-step estimation",
+      "reason": "[heuristic] score 4: estimation (+2); explicit reasoning requested (+2)"
+    },
+    {
+      "id": "route_013",
+      "expected": "smart",
+      "actual": "smart",
+      "correct": true,
+      "note": "trap: short but deep systems reasoning",
+      "reason": "[heuristic] score 5: diagnosis (+2); causal question (+1); technical depth: distributed, latency, p99 (+2)"
+    },
+    {
+      "id": "route_014",
+      "expected": "smart",
+      "actual": "smart",
+      "correct": true,
+      "note": "complex design task",
+      "reason": "[heuristic] score 6: system design (+2); trade-off analysis (+2); explanation (+1); technical depth: proration (+1)"
+    },
+    {
+      "id": "route_015",
+      "expected": "smart",
+      "actual": "smart",
+      "correct": true,
+      "note": "complex comparison and recommendation",
+      "reason": "[heuristic] score 3: comparison (+1); judgement (+1); technical depth: event sourcing (+1)"
+    },
+    {
+      "id": "route_016",
+      "expected": "smart",
+      "actual": "smart",
+      "correct": true,
+      "note": "hard algorithm with explanation",
+      "reason": "[heuristic] score 3: algorithmic (+2); explanation (+1)"
+    },
+    {
+      "id": "route_017",
+      "expected": "smart",
+      "actual": "smart",
+      "correct": true,
+      "note": "deep distributed-systems question",
+      "reason": "[heuristic] score 3: explanation (+1); technical depth: consistency, leaderless, partition (+2)"
+    },
+    {
+      "id": "route_018",
+      "expected": "smart",
+      "actual": "smart",
+      "correct": true,
+      "note": "complex planning task",
+      "reason": "[heuristic] score 2: multi-stage planning (+2)"
+    },
+    {
+      "id": "route_019",
+      "expected": "smart",
+      "actual": "smart",
+      "correct": true,
+      "note": "trap: shortish but expert debugging",
+      "reason": "[heuristic] score 4: diagnosis (+2); technical depth: latency, p95 (+2)"
+    },
+    {
+      "id": "route_020",
+      "expected": "smart",
+      "actual": "smart",
+      "correct": true,
+      "note": "trap: short but requires a proof",
+      "reason": "[heuristic] score 2: proof (+3); simple lookup (-1)"
+    }
+  ]
+}

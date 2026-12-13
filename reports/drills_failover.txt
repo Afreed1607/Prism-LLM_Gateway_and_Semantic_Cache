@@ -1,0 +1,8 @@
+
+== Failure drill on provider alpha (key: research, alias: fast) ==
+  baseline (healthy)                 served by ['alpha/alpha-small']  fallback=['false']  slowest 7ms  OK
+  alpha down -> beta                 served by ['beta/beta-small']  fallback=['true']  slowest 6ms  OK
+  alpha slow 3s: 2s timeout -> beta  served by ['beta/beta-small']  fallback=['true']  slowest 2009ms  OK
+  alpha slow 3s: circuit open -> beta served by ['beta/beta-small']  fallback=['true']  slowest 6ms  OK
+  alpha restored -> back to primary  served by ['alpha/alpha-small']  fallback=['false']  slowest 6ms  OK
+  alpha flaky 30% -> retries absorb  served by ['alpha/alpha-small']  fallback=['false']  slowest 617ms  OK

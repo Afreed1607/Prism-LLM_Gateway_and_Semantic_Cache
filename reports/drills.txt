@@ -1,0 +1,21 @@
+
+== Semantic cache: sample pairs (data/sample_requests.jsonl), key prism-sk-search (0.92) ==
+  case          expected    got   best sim  @0.92  @0.85  verdict
+  req_cache_a1  miss        miss  -         -      -      OK
+  req_cache_a2  hit         hit   1.000     hit    hit    OK
+  req_cache_a3  miss        miss  0.692     miss   miss   OK
+  req_cache_b1  miss        miss  0.000     miss   miss   OK
+  req_cache_b2  hit (soft)  miss  0.706     miss   miss   WARN
+
+== Failure drill on provider alpha (key: research, alias: fast) ==
+  baseline (healthy)                 served by ['alpha/alpha-small']  fallback=['false']  slowest 4ms  OK
+  alpha down -> beta                 served by ['beta/beta-small']  fallback=['true']  slowest 6ms  OK
+  alpha slow 3s: 2s timeout -> beta  served by ['beta/beta-small']  fallback=['true']  slowest 2010ms  OK
+  alpha slow 3s: circuit open -> beta served by ['beta/beta-small']  fallback=['true']  slowest 7ms  OK
+  alpha restored -> back to primary  served by ['alpha/alpha-small']  fallback=['false']  slowest 6ms  OK
+  alpha flaky 30% -> retries absorb  served by ['alpha/alpha-small']  fallback=['false']  slowest 614ms  OK
+
+== Gateway added latency (60 sequential non-streaming requests each) ==
+  direct to mock : avg    0.9ms  p50    0.9ms  p95    1.1ms
+  through Prism  : avg    4.2ms  p50    4.2ms  p95    4.7ms
+  added by Prism : avg    3.3ms  p50    3.2ms

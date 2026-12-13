@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prism · Ops Console</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #171a21; --line: #262b36; --text: #e6e8ee; --muted: #8b93a7;
+    --accent: #7c9cff; --ok: #3ecf8e; --warn: #f5b84a; --bad: #f06a6a; --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; }
+  header { display: flex; align-items: center; gap: 16px; padding: 14px 24px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--bg); z-index: 1; }
+  header h1 { font-size: 16px; margin: 0; letter-spacing: .02em; }
+  header h1 span { color: var(--accent); }
+  header .spacer { flex: 1; }
+  header .meta { color: var(--muted); font-size: 12px; }
+  button, input { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
+  button { cursor: pointer; } button:hover { border-color: var(--accent); }
+  main { padding: 20px 24px 40px; display: grid; gap: 16px; grid-template-columns: repeat(12, 1fr); }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+  section h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 10px; font-weight: 600; }
+  .span-12 { grid-column: span 12; } .span-8 { grid-column: span 8; } .span-4 { grid-column: span 4; } .span-6 { grid-column: span 6; }
+  @media (max-width: 1000px) { .span-8, .span-4, .span-6 { grid-column: span 12; } }
+  .kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .kpi .label { color: var(--muted); font-size: 12px; } .kpi .value { font-size: 22px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; }
+  td.num, th.num { text-align: right; }
+  td.reason { white-space: normal; color: var(--muted); font-size: 12px; max-width: 420px; }
+  .scroll { overflow-x: auto; }
+  .mono { font-family: var(--mono); font-size: 12px; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; border: 1px solid var(--line); }
+  .pill.ok { color: var(--ok); border-color: #1f5c43; } .pill.warn { color: var(--warn); border-color: #6b5222; } .pill.bad { color: var(--bad); border-color: #6b2a2a; }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; min-width: 80px; }
+  .bar > div { height: 100%; background: var(--accent); }
+  .bar.full > div { background: var(--bad); }
+  .muted { color: var(--muted); }
+  .filters { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+  #login { max-width: 420px; margin: 12vh auto; }
+  #login p { color: var(--muted); }
+  #login input { width: 100%; margin: 8px 0 12px; }
+  .error { color: var(--bad); font-size: 12px; min-height: 1em; }
+</style>
+</head>
+<body>
+
+<div id="login" hidden>
+  <section>
+    <h2>Prism ops console</h2>
+    <p>Enter the admin token (<span class="mono">PRISM_ADMIN_TOKEN</span>). It is kept in this browser tab only.</p>
+    <input id="token" type="password" placeholder="admin token" autocomplete="off">
+    <button id="save-token">Open console</button>
+    <div class="error" id="login-error"></div>
+  </section>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <h1><span>◆</span> Prism ops console</h1>
+    <div class="spacer"></div>
+    <span class="meta" id="updated">—</span>
+    <label class="meta"><input type="checkbox" id="auto" checked> auto-refresh</label>
+    <button id="refresh">Refresh</button>
+    <button id="logout">Sign out</button>
+  </header>
+
+  <main>
+    <div class="span-12 kpis">
+      <div class="kpi"><div class="label">Requests (month)</div><div class="value" id="k-req">—</div></div>
+      <div class="kpi"><div class="label">Spend (month)</div><div class="value" id="k-cost">—</div></div>
+      <div class="kpi"><div class="label">Saved by Prism</div><div class="value" id="k-saved">—</div></div>
+      <div class="kpi"><div class="label">Cache hit rate</div><div class="value" id="k-hit">—</div></div>
+      <div class="kpi"><div class="label">Rejected</div><div class="value" id="k-rej">—</div></div>
+      <div class="kpi"><div class="label">Fallbacks</div><div class="value" id="k-fb">—</div></div>
+    </div>
+
+    <section class="span-8">
+      <h2>Usage by key · this month</h2>
+      <div class="scroll"><table id="usage"></table></div>
+    </section>
+
+    <section class="span-4">
+      <h2>Providers</h2>
+      <div class="scroll"><table id="providers"></table></div>
+    </section>
+
+    <section class="span-6">
+      <h2>Budgets &amp; limits</h2>
+      <div class="scroll"><table id="tenants"></table></div>
+    </section>
+
+    <section class="span-6">
+      <h2>Semantic cache <span class="muted" id="embedder"></span></h2>
+      <div class="scroll"><table id="cache"></table></div>
+    </section>
+
+    <section class="span-12">
+      <h2>Recent requests</h2>
+      <div class="filters">
+        <select id="f-status" class="mono" style="background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px">
+          <option value="">all statuses</option>
+          <option>ok</option><option>cache_hit</option><option>rejected_auth</option><option>rejected_allowlist</option>
+          <option>rejected_rate_limit</option><option>rejected_budget</option><option>rejected_unknown_model</option>
+          <option>rejected_invalid</option><option>upstream_error</option><option>stream_interrupted</option>
+        </select>
+        <span class="muted" id="log-count"></span>
+      </div>
+      <div class="scroll"><table id="logs"></table></div>
+    </section>
+  </main>
+</div>
+
+<script>
+const TOKEN_KEY = "prism-admin-token";
+const $ = (id) => document.getElementById(id);
+let timer = null;
+
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const usd = (v) => v == null ? "—" : "$" + (v === 0 ? "0" : v < 0.01 ? v.toFixed(6) : v.toFixed(4));
+const pct = (v) => (100 * v).toFixed(1) + "%";
+const time = (iso) => new Date(iso).toLocaleTimeString();
+
+function statusPill(s) {
+  const cls = s === "ok" || s === "cache_hit" || s === "healthy" ? "ok"
+            : s.startsWith("rejected") || s === "degraded" ? "warn" : "bad";
+  return `<span class="pill ${cls}">${esc(s)}</span>`;
+}
+
+async function api(path) {
+  const res = await fetch(path, { headers: { Authorization: "Bearer " + sessionStorage.getItem(TOKEN_KEY) } });
+  if (res.status === 401) { showLogin("Token rejected."); throw new Error("unauthorized"); }
+  if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
+  return res.json();
+}
+
+function table(el, headers, rows) {
+  el.innerHTML = `<thead><tr>${headers.map(h => `<th class="${h.num ? "num" : ""}">${h.label}</th>`).join("")}</tr></thead>`
+    + `<tbody>${rows.length ? rows.join("") : `<tr><td class="muted" colspan="${headers.length}">No data yet</td></tr>`}</tbody>`;
+}
+
+async function refresh() {
+  try {
+    const status = $("f-status").value;
+    const [usage, tenants, cache, health, logs] = await Promise.all([
+      api("/admin/usage"), api("/admin/tenants"), api("/admin/cache/stats"),
+      api("/admin/providers/health"), api("/admin/logs?limit=40" + (status ? "&status=" + status : "")),
+    ]);
+
+    const sum = (k) => usage.keys.reduce((a, r) => a + (r[k] || 0), 0);
+    $("k-req").textContent = sum("requests");
+    $("k-cost").textContent = usd(sum("cost_usd"));
+    $("k-saved").textContent = usd(sum("saved_usd"));
+    $("k-hit").textContent = pct(cache.hit_rate);
+    $("k-rej").textContent = sum("rejected");
+    $("k-fb").textContent = sum("fallbacks");
+
+    table($("usage"), [{label:"Team"},{label:"Key"},{label:"Requests",num:1},{label:"Rejected",num:1},{label:"Prompt tok",num:1},
+      {label:"Completion tok",num:1},{label:"Cost",num:1},{label:"Saved",num:1},{label:"Cache hits",num:1},{label:"Downgrades",num:1}],
+      usage.keys.map(r => `<tr><td>${esc(r.team)}</td><td class="mono">${esc(r.key_hint)}</td><td class="num">${r.requests}</td>
+        <td class="num">${r.rejected}</td><td class="num">${r.prompt_tokens}</td><td class="num">${r.completion_tokens}</td>
+        <td class="num">${usd(r.cost_usd)}</td><td class="num">${usd(r.saved_usd)}</td><td class="num">${r.cache_hits}</td>
+        <td class="num">${r.downgrades}</td></tr>`));
+
+    table($("providers"), [{label:"Provider"},{label:"Status"},{label:"Circuit"},{label:"Err rate",num:1},{label:"p95 ms",num:1}],
+      health.providers.map(p => `<tr><td>${esc(p.provider)}</td><td>${statusPill(p.status)}</td><td class="mono">${esc(p.circuit)}</td>
+        <td class="num">${pct(p.error_rate)}</td><td class="num">${p.p95_latency_ms ?? "—"}</td></tr>`));
+
+    table($("tenants"), [{label:"Team"},{label:"Budget used"},{label:"Spent / budget",num:1},{label:"RPM",num:1},{label:"Models"}],
+      tenants.tenants.map(t => {
+        const used = Math.min(100, t.budget_used_pct || 0);
+        return `<tr><td>${esc(t.team)}</td><td><div class="bar ${used >= 100 ? "full" : ""}"><div style="width:${used}%"></div></div></td>
+          <td class="num">${usd(t.spent_this_month_usd)} / ${usd(t.monthly_budget_usd)}</td><td class="num">${t.requests_per_minute}</td>
+          <td class="mono">${esc(t.model_allowlist.join(", "))}</td></tr>`;
+      }));
+
+    $("embedder").textContent = "· " + cache.embedder;
+    table($("cache"), [{label:"Team"},{label:"Enabled"},{label:"Threshold",num:1},{label:"Hits",num:1},{label:"Misses",num:1},
+      {label:"Bypassed",num:1},{label:"Hit rate",num:1},{label:"Entries",num:1}],
+      cache.per_key.map(c => `<tr><td>${esc(c.team)}</td><td>${c.cache_enabled ? "yes" : '<span class="muted">no</span>'}</td>
+        <td class="num">${c.similarity_threshold ?? "—"}</td><td class="num">${c.hits}</td><td class="num">${c.misses}</td>
+        <td class="num">${c.bypassed}</td><td class="num">${pct(c.hit_rate)}</td><td class="num">${c.entries}</td></tr>`));
+
+    $("log-count").textContent = `${logs.count} shown`;
+    table($("logs"), [{label:"Time"},{label:"Team"},{label:"Model"},{label:"Served by"},{label:"Status"},{label:"Cache"},
+      {label:"Fallback"},{label:"Retries",num:1},{label:"Tokens",num:1},{label:"Cost",num:1},{label:"Saved",num:1},{label:"Latency",num:1},{label:"Route / error"}],
+      logs.logs.map(l => `<tr><td class="mono">${time(l.created_at)}</td><td>${esc(l.team ?? "—")}</td>
+        <td class="mono">${esc(l.requested_model)}${l.stream ? " ⇢" : ""}</td>
+        <td class="mono">${l.resolved_provider ? esc(l.resolved_provider + "/" + l.resolved_model) : "—"}</td>
+        <td>${statusPill(l.status)}${l.downgraded ? ' <span class="pill warn">downgraded</span>' : ""}</td><td class="mono">${esc(l.cache)}</td><td>${l.fallback ? '<span class="pill warn">yes</span>' : ""}</td>
+        <td class="num">${l.retries || ""}</td><td class="num">${l.prompt_tokens + l.completion_tokens || ""}</td>
+        <td class="num">${usd(l.cost_usd)}</td><td class="num">${l.saved_usd ? usd(l.saved_usd) : ""}</td><td class="num">${l.latency_ms} ms</td>
+        <td class="reason">${esc(l.error || l.route_reason || "")}</td></tr>`));
+
+    $("updated").textContent = "updated " + new Date().toLocaleTimeString();
+  } catch (err) {
+    if (err.message !== "unauthorized") $("updated").textContent = "refresh failed: " + err.message;
+  }
+}
+
+function schedule() { clearInterval(timer); if ($("auto").checked) timer = setInterval(refresh, 3000); }
+function showLogin(msg) { clearInterval(timer); $("app").hidden = true; $("login").hidden = false; $("login-error").textContent = msg || ""; }
+function showApp() { $("login").hidden = true; $("app").hidden = false; refresh(); schedule(); }
+
+$("save-token").onclick = () => { sessionStorage.setItem(TOKEN_KEY, $("token").value.trim()); showApp(); };
+$("token").onkeydown = (e) => { if (e.key === "Enter") $("save-token").click(); };
+$("logout").onclick = () => { sessionStorage.removeItem(TOKEN_KEY); showLogin(); };
+$("refresh").onclick = refresh;
+$("auto").onchange = schedule;
+$("f-status").onchange = refresh;
+
+sessionStorage.getItem(TOKEN_KEY) ? showApp() : showLogin();
+</script>
+</body>
+</html>

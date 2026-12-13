@@ -1,0 +1,43 @@
+# One command brings up the full demo stack:
+#   docker compose up --build
+# Gateway:  http://localhost:8080   (console at /console/)
+# Mocks:    http://localhost:9001 (alpha), http://localhost:9002 (beta) - failure injection via /admin/config
+
+services:
+  alpha:
+    build: .
+    command: ["python", "scripts/mock_provider.py", "--port", "9001", "--name", "alpha"]
+    ports: ["9001:9001"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9001/health', timeout=2)"]
+      interval: 5s
+      retries: 5
+
+  beta:
+    build: .
+    command: ["python", "scripts/mock_provider.py", "--port", "9002", "--name", "beta"]
+    ports: ["9002:9002"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9002/health', timeout=2)"]
+      interval: 5s
+      retries: 5
+
+  gateway:
+    build: .
+    ports: ["8080:8080"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PRISM_ALPHA_URL: http://alpha:9001/v1
+      PRISM_BETA_URL: http://beta:9002/v1
+      PRISM_DB_PATH: /app/var/prism.db
+    volumes:
+      - prism-data:/app/var
+    depends_on:
+      alpha: { condition: service_healthy }
+      beta: { condition: service_healthy }
+    restart: unless-stopped
+
+volumes:
+  prism-data:
