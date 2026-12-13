@@ -1,0 +1,5 @@
+{
+  "_comment": "Prices (USD per 1M tokens) for the optional real provider. Merged on top of data/model_pricing.json at startup. Check the provider's pricing page before relying on these numbers, and add a row for any model you put in OPENROUTER_FAST_MODEL / OPENROUTER_SMART_MODEL.",
+  "openai/gpt-4o-mini": { "input_per_1m": 0.15, "output_per_1m": 0.60 },
+  "openai/gpt-4o":      { "input_per_1m": 2.50, "output_per_1m": 10.00 }
+}

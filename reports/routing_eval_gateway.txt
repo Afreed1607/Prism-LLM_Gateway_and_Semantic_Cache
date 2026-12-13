@@ -1,0 +1,24 @@
+id          expected actual       reason
+route_001   fast     fast    OK   [heuristic] score -1: simple lookup (-1)
+route_002   fast     fast    OK   [heuristic] score -2: transformation task (-2)
+route_003   fast     fast    OK   [heuristic] score -1: short output requested (-1)
+route_004   fast     fast    OK   [heuristic] score -1: simple lookup (-1)
+route_005   fast     fast    OK   [heuristic] score -2: transformation task (-2)
+route_006   fast     fast    OK   [heuristic] score -1: simple lookup (-1)
+route_007   fast     fast    OK   [heuristic] score -1: simple lookup (-1)
+route_008   fast     fast    OK   [heuristic] score -2: transformation task (-2)
+route_009   fast     fast    OK   [heuristic] score -1: simple lookup (-1)
+route_010   fast     fast    OK   [heuristic] score -2: transformation task (-2)
+route_011   smart    smart   OK   [heuristic] score 3: proof (+3)
+route_012   smart    smart   OK   [heuristic] score 4: estimation (+2); explicit reasoning requested (+2)
+route_013   smart    smart   OK   [heuristic] score 5: diagnosis (+2); causal question (+1); technical depth: distributed, l
+route_014   smart    smart   OK   [heuristic] score 6: system design (+2); trade-off analysis (+2); explanation (+1); techni
+route_015   smart    smart   OK   [heuristic] score 3: comparison (+1); judgement (+1); technical depth: event sourcing (+1)
+route_016   smart    smart   OK   [heuristic] score 3: algorithmic (+2); explanation (+1)
+route_017   smart    smart   OK   [heuristic] score 3: explanation (+1); technical depth: consistency, leaderless, partition
+route_018   smart    smart   OK   [heuristic] score 2: multi-stage planning (+2)
+route_019   smart    smart   OK   [heuristic] score 4: diagnosis (+2); technical depth: latency, p95 (+2)
+route_020   smart    smart   OK   [heuristic] score 2: proof (+3); simple lookup (-1)
+
+accuracy: 20/20 = 100%   (best length-only baseline: 75% at >8 words)
+report written to reports/routing_eval_gateway.json

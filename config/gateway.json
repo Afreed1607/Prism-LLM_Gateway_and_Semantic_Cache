@@ -1,0 +1,64 @@
+{
+  "_comment": "Prism gateway configuration. Derived from data/gateway_config.sample.json; provider names, model names and alias names are unchanged. Secrets are never stored here: api_key values use ${ENV_VAR} placeholders resolved at startup. A provider whose api_key placeholder resolves to an empty value is disabled, along with any alias whose models all live on disabled providers.",
+
+  "providers": [
+    {
+      "name": "alpha",
+      "base_url": "${PRISM_ALPHA_URL:-http://localhost:9001/v1}",
+      "api_key": "${PRISM_ALPHA_API_KEY:-mock-key-alpha}",
+      "models": ["alpha-small", "alpha-large"],
+      "timeout_seconds": 2.0
+    },
+    {
+      "name": "beta",
+      "base_url": "${PRISM_BETA_URL:-http://localhost:9002/v1}",
+      "api_key": "${PRISM_BETA_API_KEY:-mock-key-beta}",
+      "models": ["beta-small", "beta-large"],
+      "timeout_seconds": 2.0
+    },
+    {
+      "_comment": "Optional real provider. Enabled only when OPENROUTER_API_KEY is set. Real models are slower than mocks, so the timeout is longer.",
+      "name": "openrouter",
+      "base_url": "https://openrouter.ai/api/v1",
+      "api_key": "${OPENROUTER_API_KEY:-}",
+      "models": ["${OPENROUTER_FAST_MODEL:-openai/gpt-4o-mini}", "${OPENROUTER_SMART_MODEL:-openai/gpt-4o}"],
+      "timeout_seconds": 60.0,
+      "extra_headers": { "HTTP-Referer": "https://github.com/prism-gateway", "X-Title": "Prism Gateway" }
+    }
+  ],
+
+  "model_aliases": {
+    "fast":  { "primary": "alpha-small", "fallbacks": ["beta-small"] },
+    "smart": { "primary": "alpha-large", "fallbacks": ["beta-large"] },
+    "auto":  { "route_by_difficulty": { "simple": "fast", "complex": "smart" } },
+
+    "real-fast":  { "primary": "${OPENROUTER_FAST_MODEL:-openai/gpt-4o-mini}", "fallbacks": ["alpha-small"] },
+    "real-smart": { "primary": "${OPENROUTER_SMART_MODEL:-openai/gpt-4o}",     "fallbacks": ["alpha-large"] }
+  },
+
+  "retry": { "max_attempts": 3, "initial_backoff_ms": 200, "backoff_multiplier": 2 },
+
+  "circuit_breaker": {
+    "_comment": "After this many consecutive failures a provider is tried last instead of first, for cooldown_seconds. Then it gets one probe request. Report data for /admin/providers/health comes from the same tracker.",
+    "failure_threshold": 3,
+    "cooldown_seconds": 5
+  },
+
+  "degradation": {
+    "_comment": "Thresholds used by /admin/providers/health to label a provider degraded.",
+    "error_rate_threshold": 0.5,
+    "window_seconds": 60,
+    "p95_latency_ms": 5000
+  },
+
+  "budget_guard": {
+    "_comment": "Soft landing: once a key has spent this fraction of its monthly budget, expensive aliases are served by the cheaper alias they map to (x-prism-downgraded: true) instead of burning the rest of the budget. Set downgrade_at_fraction to 1 to disable.",
+    "downgrade_at_fraction": 0.8,
+    "downgrade": { "smart": "fast", "real-smart": "real-fast" }
+  },
+
+  "semantic_cache": {
+    "ttl_seconds": 86400,
+    "max_entries_per_key": 1000
+  }
+}

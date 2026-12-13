@@ -1,0 +1,14 @@
+Bursting 30 requests at concurrency 10 ...
+
+Burst finished in 0.1s
+  accepted (200):      10
+  rate limited (429):  20
+  latency avg/p95 ms:  40 / 47
+
+Client-side accounting totals - compare with your usage API for this key:
+  accepted requests:   10
+  prompt tokens:       120
+  completion tokens:   257
+  sum of cost headers: 0.000172 USD (10 of 10 had a numeric header)
+
+Over-admission check OK: 10 accepted <= limit 10.
